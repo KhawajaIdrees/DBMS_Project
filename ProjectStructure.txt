@@ -1,0 +1,30 @@
+OrderBook/
+│
+├── client/
+│   ├── src/
+│   └── package.json
+│
+├── server/
+│   ├── server.js
+│   ├── package.json
+│   └── .env
+│
+├── database/
+│   ├── 01_schema.sql
+│   ├── 02_trigger.sql
+│   ├── 03_seed.sql
+│   └── 04_reports.sql
+│
+├── docs/
+│   └── images/
+│       ├── products.png
+│       ├── customers.png
+│       ├── orders.png
+│       ├── order_details.png
+│       ├── payments.png
+│       ├── reports.png
+│       ├── trigger_error.png
+│       ├── er_diagram.png
+│       └── eer_diagram.png
+│
+└── README.md
