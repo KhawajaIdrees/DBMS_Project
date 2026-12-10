@@ -59,7 +59,7 @@ function Payments() {
             </div>
             
             <div className="col-md-3">
-              <input type="number" step="0.01" className="form-control" placeholder="Amount" required
+              <input type="number" step="0.01" min="0.01" className="form-control" placeholder="Amount" required
                 value={formData.amount} onChange={(e) => setFormData({...formData, amount: e.target.value})} />
             </div>
 

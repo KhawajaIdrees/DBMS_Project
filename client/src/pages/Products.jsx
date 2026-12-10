@@ -50,7 +50,7 @@ function Products() {
                 value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
             </div>
             <div className="col-md-2">
-              <input type="number" step="0.01" className="form-control" placeholder="Price" required
+              <input type="number" step="1" min="1" className="form-control" placeholder="Price" required
                 value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} />
             </div>
             <div className="col-md-4">

@@ -85,13 +85,13 @@ function OrderDetails() {
             </div>
 
             <div className="col-md-2">
-              <input type="number" className="form-control" placeholder="Quantity" required min="1"
-                value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: parseInt(e.target.value)})} />
+              <input type="number" className="form-control" placeholder="Quantity" required min="1" step="1"
+                value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: e.target.value})} />
             </div>
 
             <div className="col-md-2">
-              <input type="number" step="0.01" className="form-control" placeholder="Unit Price" required
-                value={formData.unit_price} onChange={(e) => setFormData({...formData, unit_price: parseFloat(e.target.value)})} />
+              <input type="number" step="1" min="1" className="form-control" placeholder="Unit Price" required
+                value={formData.unit_price} onChange={(e) => setFormData({...formData, unit_price: e.target.value})} />
             </div>
 
             <div className="col-md-3">

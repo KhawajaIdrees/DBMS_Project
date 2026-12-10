@@ -39,8 +39,9 @@ CREATE TABLE Staff (
 
 CREATE TABLE PriceBand (
     band_name VARCHAR(50) PRIMARY KEY,
-    min_price DECIMAL(10,2) NOT NULL,
-    max_price DECIMAL(10,2) NOT NULL
+    min_price INT NOT NULL CHECK (min_price >= 0),
+    max_price INT NOT NULL CHECK (max_price >= 0),
+    CHECK (max_price >= min_price)
 );
 
 CREATE TABLE Customer (
@@ -49,7 +50,7 @@ CREATE TABLE Customer (
     area VARCHAR(50),
     street VARCHAR(50),
     city VARCHAR(50),
-    credit_limit DECIMAL(10,2) DEFAULT 0,
+    credit_limit DECIMAL(10,2) CHECK (credit_limit >= 0) DEFAULT 0,
     referred_by INT,
     FOREIGN KEY (referred_by) REFERENCES Customer(customer_id) ON DELETE NO ACTION 
 );
@@ -64,7 +65,7 @@ CREATE TABLE CustomerPhone (
 CREATE TABLE Product (
     product_id INT IDENTITY(1,1) PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL,
-    price DECIMAL(10,2) CHECK (price > 0),
+    price INT CHECK (price > 0),
     description VARCHAR(255),
     category_id INT NOT NULL,
     FOREIGN KEY (category_id) REFERENCES Category(category_id) ON DELETE NO ACTION
@@ -73,7 +74,7 @@ CREATE TABLE Product (
 CREATE TABLE StockProduct (
     product_id INT PRIMARY KEY,
     quantity_in_stock INT CHECK (quantity_in_stock >= 0) DEFAULT 0,
-    reorder_level INT DEFAULT 5,
+    reorder_level INT CHECK (reorder_level >= 0) DEFAULT 5,
     FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE CASCADE
 );
 
@@ -107,7 +108,7 @@ CREATE TABLE Delivery (
 CREATE TABLE Supply (
     supplier_id INT,
     product_id INT,
-    cost_price DECIMAL(10,2) CHECK (cost_price > 0),
+    cost_price INT CHECK (cost_price > 0),
     PRIMARY KEY (supplier_id, product_id),
     FOREIGN KEY (supplier_id) REFERENCES Supplier(supplier_id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE CASCADE
@@ -117,7 +118,7 @@ CREATE TABLE OrderLine (
     order_id INT,
     product_id INT,
     quantity INT CHECK (quantity > 0),
-    unit_price DECIMAL(10,2) CHECK (unit_price > 0),
+    unit_price INT CHECK (unit_price > 0),
     PRIMARY KEY (order_id, product_id),
     FOREIGN KEY (order_id) REFERENCES Orders(order_id) ON DELETE CASCADE, 
     FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE NO ACTION

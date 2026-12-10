@@ -8,6 +8,17 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    IF EXISTS (
+        SELECT 1
+        FROM inserted
+        WHERE quantity <= 0
+    )
+    BEGIN
+        RAISERROR('Quantity must be greater than zero', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+
     -- Check if any inserted StockProduct doesn't have enough stock
     IF EXISTS (
         SELECT 1 
