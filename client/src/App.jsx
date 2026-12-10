@@ -3,6 +3,8 @@ import Products from './pages/Products';
 import Customers from './pages/Customers';
 import Orders from './pages/Orders';
 import OrderDetails from './pages/OrderDetails'; 
+import Payments from './pages/Payments';
+import Reports from './pages/Reports';
 
 function App() {
   return (
@@ -17,6 +19,7 @@ function App() {
               <Link className="nav-link" to="/customers">Customers</Link>
               <Link className="nav-link" to="/orders">Orders</Link>
               <Link className="nav-link" to="/payments">Payments</Link>
+              <Link className="nav-link" to="/reports">Reports</Link>
             </div>
           </div>
         </nav>
@@ -29,6 +32,8 @@ function App() {
             <Route path="/customers" element={<Customers />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/orders/:id" element={<OrderDetails />} />
+            <Route path="/payments" element={<Payments />} />
+            <Route path="/reports" element={<Reports />} />
           </Routes>
         </div>
       </div>

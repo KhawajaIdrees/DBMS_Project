@@ -1,16 +1,29 @@
-# React + Vite
+# DBMS Project
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Summary
+OrderBook is an order and payment manager for home-based sellers who take orders on WhatsApp and track them in a notebook. It keeps customers, products, orders, part-payments, and deliveries in one SQL Server database and answers four questions: who owes me money, what is running low, who are my best customers, and which orders are late. It is presented as the Online Shop scenario from the course list.
 
-Currently, two official plugins are available:
+**Stack:** React (Vite), Node.js (Express), Microsoft SQL Server.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Setup Instructions
 
-## React Compiler
+### 1. Database Setup
+1. Open SQL Server Management Studio (SSMS).
+2. Connect to your `SQLEXPRESS` instance.
+3. Run the following scripts in order inside the `database/` folder:
+   - `01_schema.sql` (Creates all 14 tables, constraints, and foreign keys)
+   - `02_trigger.sql` (Creates the stock reduction trigger)
+   - `03_seed.sql` (Inserts 10+ rows into every main table)
+   - `04_reports.sql` (Contains the 10 report queries)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 2. Backend Setup
+1. Open a terminal and navigate to the `server` folder: `cd server`
+2. Install dependencies: `npm install`
+3. Create a `.env` file in the `server` folder with the following variables:
+   ```env
+   DB_USER=orderbook_app
+   DB_PASSWORD=Orderbook2026
+   DB_SERVER=localhost
+   DB_PORT=1433
+   DB_NAME=OrderBookDB
+   PORT=5000

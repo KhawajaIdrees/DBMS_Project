@@ -7,6 +7,7 @@ router.post('/', async (req, res) => {
     const { order_id, amount, method } = req.body;
     try {
         const pool = await poolPromise;
+        
         // Auto-generate payment_no based on the order_id
         const nextPaymentNoResult = await pool.request()
             .input('order_id', sql.Int, order_id)
@@ -24,6 +25,22 @@ router.post('/', async (req, res) => {
                 VALUES (@order_id, @payment_no, @amount, @method)
             `);
         res.status(201).json({ message: 'Payment recorded successfully!' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// GET all payments (just so we can show them in a table)
+router.get('/', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query(`
+            SELECT p.order_id, p.payment_no, p.amount, p.method, p.payment_date, c.name AS customer_name
+            FROM Payment p
+            JOIN Orders o ON p.order_id = o.order_id
+            JOIN Customer c ON o.customer_id = c.customer_id
+        `);
+        res.json(result.recordset);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
