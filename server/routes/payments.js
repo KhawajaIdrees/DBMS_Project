@@ -5,6 +5,10 @@ const { poolPromise, sql } = require('../db');
 // POST a new payment
 router.post('/', async (req, res) => {
     const { order_id, amount, method } = req.body;
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+        return res.status(400).json({ error: 'Payment amount must be greater than zero.' });
+    }
     try {
         const pool = await poolPromise;
         
@@ -18,7 +22,7 @@ router.post('/', async (req, res) => {
         await pool.request()
             .input('order_id', sql.Int, order_id)
             .input('payment_no', sql.Int, payment_no)
-            .input('amount', sql.Decimal(10,2), amount)
+            .input('amount', sql.Decimal(10,2), numericAmount)
             .input('method', sql.VarChar, method)
             .query(`
                 INSERT INTO Payment (order_id, payment_no, amount, method) 

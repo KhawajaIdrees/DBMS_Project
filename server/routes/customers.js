@@ -20,6 +20,10 @@ router.get('/', async (req, res) => {
 // POST a new customer
 router.post('/', async (req, res) => {
     const { name, area, street, city, credit_limit, phone } = req.body;
+    const numericCreditLimit = Number(credit_limit || 0);
+    if (!Number.isFinite(numericCreditLimit) || numericCreditLimit < 0) {
+        return res.status(400).json({ error: 'Credit limit cannot be negative.' });
+    }
     try {
         const pool = await poolPromise;
         
@@ -28,7 +32,7 @@ router.post('/', async (req, res) => {
             .input('area', sql.VarChar, area)
             .input('street', sql.VarChar, street)
             .input('city', sql.VarChar, city)
-            .input('credit_limit', sql.Decimal(10,2), credit_limit || 0)
+            .input('credit_limit', sql.Decimal(10,2), numericCreditLimit)
             .query(`
                 INSERT INTO Customer (name, area, street, city, credit_limit) 
                 OUTPUT INSERTED.customer_id

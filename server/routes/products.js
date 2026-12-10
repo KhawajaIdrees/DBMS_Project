@@ -20,11 +20,15 @@ router.get('/', async (req, res) => {
 // POST a new product
 router.post('/', async (req, res) => {
     const { name, price, description, category_id } = req.body;
+    const numericPrice = Number(price);
+    if (!Number.isInteger(numericPrice) || numericPrice <= 0) {
+        return res.status(400).json({ error: 'Price must be greater than zero.' });
+    }
     try {
         const pool = await poolPromise;
         await pool.request()
             .input('name', sql.VarChar, name)
-            .input('price', sql.Decimal(10,2), price)
+            .input('price', sql.Int, numericPrice)
             .input('description', sql.VarChar, description)
             .input('category_id', sql.Int, category_id)
             .query(`

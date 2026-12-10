@@ -80,13 +80,21 @@ router.get('/:id', async (req, res) => {
 router.post('/:id/lines', async (req, res) => {
     const orderId = req.params.id;
     const { product_id, quantity, unit_price } = req.body;
+    const numericQuantity = Number(quantity);
+    const numericUnitPrice = Number(unit_price);
+    if (!Number.isInteger(numericQuantity) || numericQuantity <= 0) {
+        return res.status(400).json({ error: 'Quantity must be a positive whole number.' });
+    }
+    if (!Number.isInteger(numericUnitPrice) || numericUnitPrice <= 0) {
+        return res.status(400).json({ error: 'Unit price must be a positive whole number.' });
+    }
     try {
         const pool = await poolPromise;
         await pool.request()
             .input('order_id', sql.Int, orderId)
             .input('product_id', sql.Int, product_id)
-            .input('quantity', sql.Int, quantity)
-            .input('unit_price', sql.Decimal(10,2), unit_price)
+            .input('quantity', sql.Int, numericQuantity)
+            .input('unit_price', sql.Int, numericUnitPrice)
             .query(`
                 INSERT INTO OrderLine (order_id, product_id, quantity, unit_price) 
                 VALUES (@order_id, @product_id, @quantity, @unit_price)
