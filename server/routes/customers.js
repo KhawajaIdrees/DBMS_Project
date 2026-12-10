@@ -1,0 +1,53 @@
+const express = require('express');
+const router = express.Router();
+const { poolPromise, sql } = require('../db');
+
+// GET all customers with their phone numbers
+router.get('/', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query(`
+            SELECT c.customer_id, c.name, c.city, c.credit_limit, 
+                   (SELECT STRING_AGG(phone, ', ') FROM CustomerPhone WHERE customer_id = c.customer_id) AS phones
+            FROM Customer c
+        `);
+        res.json(result.recordset);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// POST a new customer
+router.post('/', async (req, res) => {
+    const { name, area, street, city, credit_limit, phone } = req.body;
+    try {
+        const pool = await poolPromise;
+        
+        const result = await pool.request()
+            .input('name', sql.VarChar, name)
+            .input('area', sql.VarChar, area)
+            .input('street', sql.VarChar, street)
+            .input('city', sql.VarChar, city)
+            .input('credit_limit', sql.Decimal(10,2), credit_limit || 0)
+            .query(`
+                INSERT INTO Customer (name, area, street, city, credit_limit) 
+                OUTPUT INSERTED.customer_id
+                VALUES (@name, @area, @street, @city, @credit_limit)
+            `);
+            
+        const newCustomerId = result.recordset[0].customer_id;
+
+        if (phone) {
+            await pool.request()
+                .input('customer_id', sql.Int, newCustomerId)
+                .input('phone', sql.VarChar, phone)
+                .query('INSERT INTO CustomerPhone (customer_id, phone) VALUES (@customer_id, @phone)');
+        }
+
+        res.status(201).json({ message: 'Customer added successfully!', customer_id: newCustomerId });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+module.exports = router;
