@@ -1,6 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Products from './pages/Products';
 import Customers from './pages/Customers';
+import Orders from './pages/Orders';
+import OrderDetails from './pages/OrderDetails'; 
 
 function App() {
   return (
@@ -25,6 +27,8 @@ function App() {
             <Route path="/" element={<h1>Welcome to OrderBook</h1>} />
             <Route path="/products" element={<Products />} />
             <Route path="/customers" element={<Customers />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:id" element={<OrderDetails />} />
           </Routes>
         </div>
       </div>

@@ -5,7 +5,6 @@ function ReusableTable({ data }) {
     return <div className="alert alert-info">No data available.</div>;
   }
 
-  // Read columns dynamically from the keys of the first object
   const columns = Object.keys(data[0]);
 
   return (
@@ -15,7 +14,7 @@ function ReusableTable({ data }) {
           <tr>
             {columns.map((col) => (
               <th key={col} style={{ textTransform: 'capitalize' }}>
-                {col.replace('_', ' ')}
+                {col.replace(/_/g, ' ')}
               </th>
             ))}
           </tr>

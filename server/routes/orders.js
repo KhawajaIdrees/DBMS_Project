@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { poolPromise, sql } = require('../db');
 
-// GET all orders
+// 1. GET all orders (for the table)
 router.get('/', async (req, res) => {
     try {
         const pool = await poolPromise;
@@ -18,7 +18,19 @@ router.get('/', async (req, res) => {
     }
 });
 
-// POST a new order (Header only)
+// 2. GET dropdown data (MUST be before /:id)
+router.get('/dropdowns', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const customers = await pool.request().query('SELECT customer_id, name FROM Customer');
+        const staff = await pool.request().query('SELECT staff_id, name FROM Staff');
+        res.json({ customers: customers.recordset, staff: staff.recordset });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// 3. POST a new order
 router.post('/', async (req, res) => {
     const { customer_id, staff_id, promised_date, status } = req.body;
     try {
@@ -35,6 +47,58 @@ router.post('/', async (req, res) => {
             `);
         res.status(201).json({ message: 'Order created!', order_id: result.recordset[0].order_id });
     } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// 4. GET single order details
+router.get('/:id', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const orderId = req.params.id;
+
+        const orderHeader = await pool.request()
+            .input('id', sql.Int, orderId)
+            .query('SELECT o.*, c.name AS customer_name FROM Orders o JOIN Customer c ON o.customer_id = c.customer_id WHERE order_id = @id');
+
+        const orderLines = await pool.request()
+            .input('id', sql.Int, orderId)
+            .query(`
+                SELECT ol.*, p.name AS product_name 
+                FROM OrderLine ol 
+                JOIN Product p ON ol.product_id = p.product_id 
+                WHERE ol.order_id = @id
+            `);
+
+        res.json({ header: orderHeader.recordset[0], lines: orderLines.recordset });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// 5. POST a new order line
+router.post('/:id/lines', async (req, res) => {
+    const orderId = req.params.id;
+    const { product_id, quantity, unit_price } = req.body;
+    try {
+        const pool = await poolPromise;
+        await pool.request()
+            .input('order_id', sql.Int, orderId)
+            .input('product_id', sql.Int, product_id)
+            .input('quantity', sql.Int, quantity)
+            .input('unit_price', sql.Decimal(10,2), unit_price)
+            .query(`
+                INSERT INTO OrderLine (order_id, product_id, quantity, unit_price) 
+                VALUES (@order_id, @product_id, @quantity, @unit_price)
+            `);
+        res.status(201).json({ message: 'Item added to order!' });
+    } catch (err) {
+        if (err.number === 50001 || err.message.includes('Not enough stock')) {
+            return res.status(409).json({ error: 'Not enough stock available for this product!' });
+        }
+        if (err.number === 2627) {
+            return res.status(409).json({ error: 'This product is already in the order. Please update the existing line.' });
+        }
         res.status(500).json({ error: err.message });
     }
 });
