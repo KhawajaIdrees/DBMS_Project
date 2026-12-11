@@ -156,6 +156,7 @@ function Orders() {
               <th>Status</th>
               <th>Date</th>
               <th>Action</th>
+              <th>View Details</th>
             </tr>
           </thead>
           <tbody>
@@ -166,8 +167,10 @@ function Orders() {
                 <td>{o.status}</td>
                 <td>{new Date(o.order_date).toLocaleDateString()}</td>
                 <td>
-                  <Link to={`/orders/${o.order_id}`} className="btn btn-sm btn-info me-2">View Details</Link>
                   <RowActions onEdit={() => startEdit(o)} onDelete={() => deleteOrder(o)} />
+                </td>
+                <td>
+                  <Link to={`/orders/${o.order_id}`} className="btn btn-sm btn-info">View Details</Link>
                 </td>
               </tr>
             ))}
