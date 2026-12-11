@@ -81,7 +81,7 @@ function Customers() {
             <div className="col-md-2"><input className="form-control" placeholder="Street" value={formData.street} onChange={e => setFormData({...formData, street: e.target.value})} /></div>
             <div className="col-md-2"><input className="form-control" placeholder="City" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} /></div>
             <div className="col-md-2"><input type="number" min="0" step="0.01" className="form-control" placeholder="Credit Limit" value={formData.credit_limit} onChange={e => setFormData({...formData, credit_limit: e.target.value})} /></div>
-            <div className="col-md-3"><input className="form-control" placeholder="Phone" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></div>
+            <div className="col-md-3"><input className="form-control" placeholder="Phone (comma-separated)" title="Separate multiple phone numbers with commas" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></div>
             <div className="col-md-2"><button type="submit" className={`btn w-100 ${editingId ? 'btn-success' : 'btn-primary'}`}>{editingId ? 'Save' : 'Add'}</button></div>
           </form>
         </div>
