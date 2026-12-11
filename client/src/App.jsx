@@ -72,8 +72,7 @@ function App() {
         <header className="app-header">
           <div className="app-header-inner">
             <Link className="app-brand" to="/" aria-label="OrderBook home">
-              <span className="app-brand-icon"><FontAwesomeIcon icon={faBookOpen} /></span>
-              <span className="app-brand-name">orderbook<span>.</span></span>
+              <img className="app-brand-logo" src="/orderbook-logo.png" alt="" />
             </Link>
 
             <nav className="app-navigation" aria-label="Main navigation">
@@ -104,7 +103,7 @@ function App() {
         </main>
 
         <footer className="app-footer">
-          <span><FontAwesomeIcon icon={faBookOpen} aria-hidden="true" /> OrderBook</span>
+          <span className="app-footer-brand"><img src="/orderbook-logo.png" alt="" /></span>
           <span>Thoughtful tools for your everyday business.</span>
         </footer>
       </div>

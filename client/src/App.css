@@ -32,25 +32,12 @@
   text-decoration: none;
 }
 
-.app-brand-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: linear-gradient(140deg, #7166e8, #4a43b7);
-  border-radius: 13px;
-  box-shadow: 0 7px 16px rgba(87, 78, 197, 0.23);
-}
-
-.app-brand-name {
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-}
-
-.app-brand-name > span {
-  color: #7065df;
+.app-brand-logo {
+  display: block;
+  width: 205px;
+  height: 62px;
+  object-fit: contain;
+  filter: hue-rotate(18deg) saturate(0.94);
 }
 
 .app-navigation {
@@ -105,16 +92,17 @@
   font-size: 0.8rem;
 }
 
-.app-footer span:first-child {
+.app-footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: #535c73;
-  font-weight: 700;
 }
 
-.app-footer span:first-child svg {
-  color: #6b60d2;
+.app-footer-brand img {
+  display: block;
+  width: 100px;
+  height: 30px;
+  object-fit: contain;
+  filter: hue-rotate(18deg) saturate(0.94);
 }
 
 .home-page {
