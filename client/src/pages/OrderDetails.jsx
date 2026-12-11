@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import ReusableTable from '../components/ReusableTable';
-
+import ConfirmDialog from '../components/ConfirmDialog';
 function OrderDetails() {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
@@ -11,6 +10,9 @@ function OrderDetails() {
   
   const [formData, setFormData] = useState({ product_id: '', quantity: 1, unit_price: '' });
   const [message, setMessage] = useState(null);
+  const [editingLine, setEditingLine] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -53,6 +55,46 @@ function OrderDetails() {
     }
   };
 
+  const startEditLine = (line) => {
+    setEditingLine(line.product_id);
+    setFormData({ product_id: line.product_id, quantity: line.quantity, unit_price: line.unit_price });
+  };
+
+  const saveLine = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`/api/orders/${id}/lines/${editingLine}`, {
+        quantity: formData.quantity,
+        unit_price: formData.unit_price
+      });
+      setMessage({ type: 'success', text: 'Order item updated successfully!' });
+      setEditingLine(null);
+      setFormData({ product_id: '', quantity: 1, unit_price: '' });
+      fetchData();
+    } catch (err) {
+      setMessage({ type: 'danger', text: err.response?.data?.error || 'Error updating item' });
+    }
+  };
+
+  const deleteLine = async (line) => {
+    setDeleteTarget(line);
+  };
+
+  const confirmDeleteLine = async () => {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
+    try {
+      await axios.delete(`/api/orders/${id}/lines/${deleteTarget.product_id}`);
+      setMessage({ type: 'success', text: 'Order item deleted successfully!' });
+      setDeleteTarget(null);
+      fetchData();
+    } catch (err) {
+      setMessage({ type: 'danger', text: err.response?.data?.error || 'Error deleting item' });
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   if (!order) return <div>Loading...</div>;
 
   return (
@@ -72,8 +114,8 @@ function OrderDetails() {
 
       <div className="card mb-4">
         <div className="card-body">
-          <h5 className="card-title">Add Product to Order</h5>
-          <form onSubmit={handleSubmit} className="row g-3">
+          <h5 className="card-title">{editingLine ? 'Update Order Item' : 'Add Product to Order'}</h5>
+          <form onSubmit={editingLine ? saveLine : handleSubmit} className="row g-3">
             <div className="col-md-5">
               <select className="form-select" required
                 value={formData.product_id} onChange={handleProductChange}>
@@ -95,14 +137,35 @@ function OrderDetails() {
             </div>
 
             <div className="col-md-3">
-              <button type="submit" className="btn btn-primary w-100">Add Item</button>
+              <button type="submit" className={`btn w-100 ${editingLine ? 'btn-success' : 'btn-primary'}`}>{editingLine ? 'Save' : 'Add Item'}</button>
             </div>
           </form>
         </div>
       </div>
 
       <h4>Items in this Order</h4>
-      <ReusableTable data={lines} />
+      {lines.length === 0 ? (
+        <div className="alert alert-info">No items in this order.</div>
+      ) : (
+        <div className="table-responsive">
+          <table className="table table-striped table-bordered">
+            <thead className="table-dark"><tr><th>Product</th><th>Quantity</th><th>Unit Price</th><th>Actions</th></tr></thead>
+            <tbody>{lines.map(line => (
+              <tr key={line.product_id}>
+                <td>{line.product_name}</td><td>{line.quantity}</td><td>{line.unit_price}</td>
+                <td><button className="btn btn-sm btn-warning me-2" onClick={() => startEditLine(line)}>Edit</button><button className="btn btn-sm btn-danger" onClick={() => deleteLine(line)}>Delete</button></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        message={deleteTarget ? `Are you sure you want to delete "${deleteTarget.product_name}" from this order?` : ''}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteLine}
+        busy={deleteBusy}
+      />
     </div>
   );
 }

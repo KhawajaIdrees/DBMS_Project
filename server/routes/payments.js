@@ -50,4 +50,47 @@ router.get('/', async (req, res) => {
     }
 });
 
+router.put('/:orderId/:paymentNo', async (req, res) => {
+    const { amount, method } = req.body;
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+        return res.status(400).json({ error: 'Payment amount must be greater than zero.' });
+    }
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('order_id', sql.Int, req.params.orderId)
+            .input('payment_no', sql.Int, req.params.paymentNo)
+            .input('amount', sql.Decimal(10,2), numericAmount)
+            .input('method', sql.VarChar, method)
+            .query(`
+                UPDATE Payment
+                SET amount = @amount, method = @method
+                WHERE order_id = @order_id AND payment_no = @payment_no
+            `);
+        if (result.rowsAffected[0] === 0) {
+            return res.status(404).json({ error: 'Payment not found.' });
+        }
+        res.json({ message: 'Payment updated successfully!' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.delete('/:orderId/:paymentNo', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('order_id', sql.Int, req.params.orderId)
+            .input('payment_no', sql.Int, req.params.paymentNo)
+            .query('DELETE FROM Payment WHERE order_id = @order_id AND payment_no = @payment_no');
+        if (result.rowsAffected[0] === 0) {
+            return res.status(404).json({ error: 'Payment not found.' });
+        }
+        res.json({ message: 'Payment deleted successfully!' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;

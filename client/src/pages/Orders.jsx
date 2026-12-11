@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 function Orders() {
   const [orders, setOrders] = useState([]);
@@ -13,6 +14,9 @@ function Orders() {
     status: 'Placed' 
   });
   const [message, setMessage] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -43,6 +47,48 @@ function Orders() {
     }
   };
 
+  const startEdit = (order) => {
+    setEditingId(order.order_id);
+    setFormData({
+      customer_id: order.customer_id || '',
+      staff_id: order.staff_id || '',
+      promised_date: order.promised_date ? new Date(order.promised_date).toISOString().slice(0, 10) : '',
+      status: order.status
+    });
+  };
+
+  const saveOrder = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`/api/orders/${editingId}`, formData);
+      setMessage({ type: 'success', text: 'Order updated successfully!' });
+      setEditingId(null);
+      setFormData({ customer_id: '', staff_id: '', promised_date: '', status: 'Placed' });
+      fetchData();
+    } catch (err) {
+      setMessage({ type: 'danger', text: err.response?.data?.error || 'Error updating order' });
+    }
+  };
+
+  const deleteOrder = async (order) => {
+    setDeleteTarget(order);
+  };
+
+  const confirmDeleteOrder = async () => {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
+    try {
+      await axios.delete(`/api/orders/${deleteTarget.order_id}`);
+      setMessage({ type: 'success', text: 'Order deleted successfully!' });
+      setDeleteTarget(null);
+      fetchData();
+    } catch (err) {
+      setMessage({ type: 'danger', text: err.response?.data?.error || 'Error deleting order' });
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   return (
     <div>
       <h2>Orders</h2>
@@ -51,8 +97,8 @@ function Orders() {
 
       <div className="card mb-4">
         <div className="card-body">
-          <h5 className="card-title">Create New Order</h5>
-          <form onSubmit={handleSubmit} className="row g-3">
+          <h5 className="card-title">{editingId ? `Update Order #${editingId}` : 'Create New Order'}</h5>
+          <form onSubmit={editingId ? saveOrder : handleSubmit} className="row g-3">
             <div className="col-md-3">
               <select className="form-select" required
                 value={formData.customer_id} onChange={(e) => setFormData({...formData, customer_id: e.target.value})}>
@@ -86,10 +132,17 @@ function Orders() {
               </select>
             </div>
             <div className="col-md-1">
-              <button type="submit" className="btn btn-primary w-100">Create</button>
+              <button type="submit" className={`btn w-100 ${editingId ? 'btn-success' : 'btn-primary'}`}>{editingId ? 'Save' : 'Create'}</button>
             </div>
           </form>
         </div>
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          message={deleteTarget ? `Are you sure you want to delete order #${deleteTarget.order_id}?` : ''}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={confirmDeleteOrder}
+          busy={deleteBusy}
+        />
       </div>
 
       {/* Custom Table with View Details Button */}
@@ -112,7 +165,9 @@ function Orders() {
                 <td>{o.status}</td>
                 <td>{new Date(o.order_date).toLocaleDateString()}</td>
                 <td>
-                  <Link to={`/orders/${o.order_id}`} className="btn btn-sm btn-info">View Details</Link>
+                  <Link to={`/orders/${o.order_id}`} className="btn btn-sm btn-info me-2">View Details</Link>
+                  <button className="btn btn-sm btn-warning me-2" onClick={() => startEdit(o)}>Edit</button>
+                  <button className="btn btn-sm btn-danger" onClick={() => deleteOrder(o)}>Delete</button>
                 </td>
               </tr>
             ))}
