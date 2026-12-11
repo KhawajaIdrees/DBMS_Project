@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import ConfirmDialog from '../components/ConfirmDialog';
+import RowActions from '../components/RowActions';
 function OrderDetails() {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
@@ -153,7 +154,7 @@ function OrderDetails() {
             <tbody>{lines.map(line => (
               <tr key={line.product_id}>
                 <td>{line.product_name}</td><td>{line.quantity}</td><td>{line.unit_price}</td>
-                <td><button className="btn btn-sm btn-warning me-2" onClick={() => startEditLine(line)}>Edit</button><button className="btn btn-sm btn-danger" onClick={() => deleteLine(line)}>Delete</button></td>
+                <td><RowActions onEdit={() => startEditLine(line)} onDelete={() => deleteLine(line)} /></td>
               </tr>
             ))}</tbody>
           </table>

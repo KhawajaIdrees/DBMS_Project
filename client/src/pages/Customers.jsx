@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ConfirmDialog from '../components/ConfirmDialog';
+import RowActions from '../components/RowActions';
 function Customers() {
   const [customers, setCustomers] = useState([]);
   const [formData, setFormData] = useState({ name: '', area: '', street: '', city: '', credit_limit: '', phone: '' });
@@ -92,7 +93,7 @@ function Customers() {
             <thead className="table-dark"><tr><th>ID</th><th>Name</th><th>Area</th><th>Street</th><th>City</th><th>Credit Limit</th><th>Phones</th><th>Actions</th></tr></thead>
             <tbody>{customers.map(c => (
               <tr key={c.customer_id}><td>{c.customer_id}</td><td>{c.name}</td><td>{c.area}</td><td>{c.street}</td><td>{c.city}</td><td>{c.credit_limit}</td><td>{c.phones}</td>
-                <td><button className="btn btn-sm btn-warning me-2" onClick={() => startEdit(c)}>Edit</button><button className="btn btn-sm btn-danger" onClick={() => deleteCustomer(c)}>Delete</button></td>
+                <td><RowActions onEdit={() => startEdit(c)} onDelete={() => deleteCustomer(c)} /></td>
               </tr>
             ))}</tbody>
           </table>

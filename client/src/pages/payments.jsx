@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ConfirmDialog from '../components/ConfirmDialog';
+import RowActions from '../components/RowActions';
 function Payments() {
   const [payments, setPayments] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -130,7 +131,7 @@ function Payments() {
             <tbody>{payments.map(p => (
               <tr key={`${p.order_id}-${p.payment_no}`}>
                 <td>{p.order_id}</td><td>{p.payment_no}</td><td>{p.customer_name}</td><td>{p.amount}</td><td>{p.method}</td><td>{new Date(p.payment_date).toLocaleDateString()}</td>
-                <td><button className="btn btn-sm btn-warning me-2" onClick={() => startEdit(p)}>Edit</button><button className="btn btn-sm btn-danger" onClick={() => deletePayment(p)}>Delete</button></td>
+                <td><RowActions onEdit={() => startEdit(p)} onDelete={() => deletePayment(p)} /></td>
               </tr>
             ))}</tbody>
           </table>

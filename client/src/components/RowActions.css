@@ -1,0 +1,63 @@
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.row-action-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  font: 600 0.78rem/1 system-ui, 'Segoe UI', sans-serif;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.row-action-btn svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.row-action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.row-action-btn:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.3);
+  outline-offset: 2px;
+}
+
+.row-action-edit {
+  color: #4338ca;
+  background: #eef2ff;
+  border-color: #e0e7ff;
+}
+
+.row-action-edit:hover {
+  background: #e0e7ff;
+  border-color: #c7d2fe;
+}
+
+.row-action-delete {
+  color: #be123c;
+  background: #fff1f2;
+  border-color: #ffe4e6;
+}
+
+.row-action-delete:hover {
+  background: #ffe4e6;
+  border-color: #fecdd3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-action-btn {
+    transition: none;
+  }
+}

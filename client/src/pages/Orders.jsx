@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
+import RowActions from '../components/RowActions';
 
 function Orders() {
   const [orders, setOrders] = useState([]);
@@ -166,8 +167,7 @@ function Orders() {
                 <td>{new Date(o.order_date).toLocaleDateString()}</td>
                 <td>
                   <Link to={`/orders/${o.order_id}`} className="btn btn-sm btn-info me-2">View Details</Link>
-                  <button className="btn btn-sm btn-warning me-2" onClick={() => startEdit(o)}>Edit</button>
-                  <button className="btn btn-sm btn-danger" onClick={() => deleteOrder(o)}>Delete</button>
+                  <RowActions onEdit={() => startEdit(o)} onDelete={() => deleteOrder(o)} />
                 </td>
               </tr>
             ))}

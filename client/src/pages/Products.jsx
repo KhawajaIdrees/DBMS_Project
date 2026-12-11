@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ConfirmDialog from '../components/ConfirmDialog';
+import RowActions from '../components/RowActions';
 function Products() {
   const [products, setProducts] = useState([]);
   const [formData, setFormData] = useState({ name: '', price: '', description: '', category_id: 1 });
@@ -132,8 +133,7 @@ function Products() {
               <tr key={p.product_id}>
                 <td>{p.product_id}</td><td>{p.name}</td><td>{p.price}</td><td>{p.description}</td><td>{p.category_name}</td>
                 <td>
-                  <button className="btn btn-sm btn-warning me-2" onClick={() => startEdit(p)}>Edit</button>
-                  <button type="button" className="btn btn-sm btn-danger" onClick={() => deleteProduct(p)}>Delete</button>
+                  <RowActions onEdit={() => startEdit(p)} onDelete={() => deleteProduct(p)} />
                 </td>
               </tr>
             ))}
