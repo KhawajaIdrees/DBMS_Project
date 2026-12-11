@@ -1,11 +1,13 @@
 import { BrowserRouter as Router, Routes, Route, NavLink, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBookOpen,
+  faArrowRight,
   faBoxOpen,
   faChartColumn,
   faClipboardList,
   faCreditCard,
+  faHouse,
+  faRightToBracket,
   faUsers
 } from '@fortawesome/free-solid-svg-icons';
 import Products from './pages/Products';
@@ -17,6 +19,7 @@ import Reports from './pages/Reports';
 import './App.css';
 
 const navigation = [
+  { to: '/', label: 'Home', icon: faHouse },
   { to: '/products', label: 'Products', icon: faBoxOpen },
   { to: '/customers', label: 'Customers', icon: faUsers },
   { to: '/orders', label: 'Orders', icon: faClipboardList },
@@ -25,18 +28,22 @@ const navigation = [
 ];
 
 function Home() {
+  const workspace = navigation.filter(item => item.to !== '/');
+
   return (
     <section className="home-page">
       <div className="home-hero">
         <div className="home-hero-content">
           <span className="eyebrow">YOUR BUSINESS, IN ONE PLACE</span>
-          <h1>Good things start with a clear view.</h1>
+          <h1>Everything in its place. <span>Ready for business.</span></h1>
           <p>Manage your products, customers, orders and payments without losing track of the details.</p>
+          <Link className="home-hero-link" to="/orders">
+            Go to orders <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+          </Link>
         </div>
-        <div className="home-hero-decoration" aria-hidden="true">
-          <div className="hero-orbit hero-orbit-one" />
-          <div className="hero-orbit hero-orbit-two" />
-          <FontAwesomeIcon icon={faBookOpen} />
+        <div className="home-hero-visual" aria-hidden="true">
+          <div className="home-hero-glow" />
+          <img src="/orderbook-logo.png" alt="" />
         </div>
       </div>
 
@@ -48,7 +55,7 @@ function Home() {
       </div>
 
       <div className="workspace-grid">
-        {navigation.map((item, index) => (
+        {workspace.map((item, index) => (
           <Link className="workspace-card" to={item.to} key={item.to}>
             <span className={`workspace-icon workspace-icon-${index}`}>
               <FontAwesomeIcon icon={item.icon} />
@@ -57,7 +64,7 @@ function Home() {
               <strong>{item.label}</strong>
               <span>Open {item.label.toLowerCase()}</span>
             </span>
-            <span className="workspace-arrow" aria-hidden="true">↗</span>
+            <FontAwesomeIcon className="workspace-arrow" icon={faArrowRight} aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -80,6 +87,7 @@ function App() {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={item.to === '/'}
                   className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
                 >
                   <FontAwesomeIcon icon={item.icon} aria-hidden="true" />
@@ -87,6 +95,15 @@ function App() {
                 </NavLink>
               ))}
             </nav>
+
+            <button
+              className="app-login-button"
+              type="button"
+              title="Sign-in is not configured yet"
+            >
+              <FontAwesomeIcon icon={faRightToBracket} aria-hidden="true" />
+              <span>Login</span>
+            </button>
           </div>
         </header>
 
